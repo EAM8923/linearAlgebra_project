@@ -1,5 +1,7 @@
 package nucleo;
 
+import java.util.Objects;
+
 public class Paso {
 	//Atributos
 	private final String descripcion;
@@ -19,12 +21,18 @@ public class Paso {
 	}
 	
 	public String toString() {
-		return descripcion;
-		
+		return descripcion + "\n" + matriz;
 	}
 	
 	public boolean equals(Object o) {
-		return false;
+		if(this == o) {
+			return true;
+		}
+		if(o == null || getClass() != o.getClass()) {
+			return false;
+		}
+		Paso otro = (Paso) o;
+		return Objects.equals(descripcion, otro.descripcion) && Objects.equals(matriz, otro.matriz);
 	}
 	
 }
