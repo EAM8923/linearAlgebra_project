@@ -2,7 +2,6 @@ package nucleo;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import configuracion.Configuracion;
 import excepciones.*;
@@ -239,7 +238,7 @@ public class Matriz implements Cloneable{
 	        valor = 0.0;
 	    }
 	    String formato = "%." + decimales + "f";
-	    return String.format(Locale.US, formato, valor);
+	    return String.format(formato, valor);
 	}
 
 	//Forma escalonada reducida (Gauss-Jordan) con pivoteo parcial; guarda los pasos
@@ -371,21 +370,21 @@ public class Matriz implements Cloneable{
 	
 	//Una fila por línea con la cantidad de decimales de la configuración 
 	public String toString() {
-		int decimales = Configuracion.obtenerInstancia().getDecimales();
-		String formato = "%." + decimales + "f";
-		String texto = "";
-		
-		for(int i=0; i<filas; i++) {
-			if(i>0) {
-				texto += "\n";
-			}
-			texto += "[";
-			for(int j=0; j<columnas; j++){//Locale.US fuerza el punto decimal sin importar el idioma
-				texto += String.format(Locale.US, formato, datos[i][j]) + " ";
-			}
-			texto += "]";
-		}
-		return texto;
+	    int decimales = Configuracion.obtenerInstancia().getDecimales();
+	    String formato = "%." + decimales + "f";
+	    String texto = "";
+
+	    for (int i = 0; i < filas; i++) {
+	        if (i > 0) {
+	            texto += "\n";
+	        }
+	        texto += "[";
+	        for (int j = 0; j < columnas; j++) {
+	            texto += String.format(formato, datos[i][j]) + " ";
+	        }
+	        texto += "]";
+	    }
+	    return texto;
 	}
 	
 	//copia profunda de la matriz

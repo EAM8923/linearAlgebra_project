@@ -120,23 +120,21 @@ public class Vector implements Cloneable{
 		}
 	}
 	
+	@Override
 	public boolean equals(Object o) {
 		if(this == o) {
 			return true;
 		}
-		
 		if(o == null || getClass() != o.getClass()) {
 			return false;
 		}
-		
 		Vector otro = (Vector) o;
-		if(tam() != otro.tam()) {
+		if(datos.length != otro.datos.length) {
 			return false;
 		}
-		
 		double tolerancia = Configuracion.obtenerInstancia().getTolerancia();
 		for(int i=0; i<datos.length; i++) {
-			if(!(Math.abs(datos[i] - otro.datos[i]) > tolerancia)) {
+			if(Math.abs(datos[i] - otro.datos[i]) > tolerancia) {
 				return false;
 			}
 		}
