@@ -400,7 +400,7 @@ public class Matriz implements Cloneable{
 		}
 	}
 	
-	//Dos matrices son iguales si tienen las mismas dimensiones y valores casi iguales
+	//Dos matrices son iguales si tienen las mismas dimensiones y valores casi iguales  
 	public boolean equals(Object o) {
 		if(this == o) {//es el mismo objeto
 			return true;
