@@ -18,16 +18,16 @@ public class SistemaLineal {
 			throw new DimensionesIncompatiblesExcepcion("La matriz tiene " + coeficientes.getFilas()
 					+ " filas y el vector tiene " + terminos.tam() + " valores");
 		}
-		this.coeficientes = coeficientes.clone();
-		this.terminos = terminos.clone();
+		this.coeficientes = coeficientes;
+		this.terminos = terminos;
 	}
 
 	public Matriz getCoeficientes() {
-		return coeficientes.clone();
+		return coeficientes;
 	}
 
 	public Vector getTerminos() {
-		return terminos.clone();
+		return terminos;
 	}
 
 	//Resuelve Ax = b con Gauss-Jordan sobre la matriz aumentada [A | b]
