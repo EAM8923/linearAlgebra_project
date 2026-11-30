@@ -5,9 +5,9 @@ import java.util.List;
 import java.util.Locale;
 
 import configuracion.Configuracion;
-import excepciones.DimensionesIncompatiblesExcepcion;
+import excepciones.*;
 
-//Matriz de núemeros reales de mxn
+//Matriz de números reales de mxn
 
 public class Matriz implements Cloneable{
 	//Atributos
@@ -46,12 +46,17 @@ public class Matriz implements Cloneable{
 	}
 	
 	//Método auxiliar copiar. Copia de la matriz completa
-	private static double[][] copiar(double[][] origen){
-		double[][] copia = new double[origen.length][];
-		for(int i=0; i<origen.length; i++) {
-			copia[i] = origen[i].clone();
-		}
-		return copia;
+	private static double[][] copiar(double[][] origen) {
+	    int numFilas = origen.length;
+	    int numColumnas = origen[0].length;
+	    double[][] copia = new double[numFilas][numColumnas];
+
+	    for (int i = 0; i < numFilas; i++) {
+	        for (int j = 0; j < numColumnas; j++) {
+	            copia[i][j] = origen[i][j];
+	        }
+	    }
+	    return copia;
 	}
 	
 	//Verificar que i, j sean posiciones validas de la matriz
@@ -102,7 +107,7 @@ public class Matriz implements Cloneable{
 		}
 		Matriz resultado = new Matriz(filas, columnas);
 		for(int i=0; i<filas; i++) {
-			for(int j=0; i<columnas; j++) {
+			for(int j=0; j<columnas; j++) {
 				resultado.datos[i][j] = this.datos[i][j] + m.datos[i][j];
 			}
 		}
@@ -115,7 +120,7 @@ public class Matriz implements Cloneable{
 		}
 		Matriz resultado = new Matriz(filas, columnas);
 		for(int i=0; i<filas; i++) {
-			for(int j=0; i<columnas; j++) {
+			for(int j=0; j<columnas; j++) {
 				resultado.datos[i][j] = this.datos[i][j] - m.datos[i][j];
 			}
 		}
@@ -129,7 +134,7 @@ public class Matriz implements Cloneable{
 		}
 		Matriz resultado = new Matriz(filas, m.columnas);
 		for(int i=0; i<filas; i++) {
-			for(int j=0; i<m.columnas; j++) {
+			for(int j=0; j<m.columnas; j++) {
 				double suma = 0;
 				for(int k=0; k<columnas; k++) {
 					suma += this.datos[i][k] * m.datos[k][j];
@@ -202,16 +207,166 @@ public class Matriz implements Cloneable{
 		return identidad;
 	}
 	
+	//Auxiliares privados
+
+	//Devuelve la fila con el mayor valor absoluto en la columna, buscando desde la fila "desde"
+	private static int buscarPivote(double[][] a, int columna, int desde) {
+		int mejor = desde;
+		for(int i=desde+1; i<a.length; i++) {
+			if(Math.abs(a[i][columna]) > Math.abs(a[mejor][columna])) {
+				mejor = i;
+			}
+		}
+		return mejor;
+	}
+
+	private static void intercambiarFilas(double[][] a, int i, int j) {
+		double[] temporal = a[i];
+		a[i] = a[j];
+		a[j] = temporal;
+	}
+
+	//Si Configuracion tiene activado guardarPasos, agrega un Paso con la operación y cómo quedó la matriz
+	private void registrarPaso(String descripcion, double[][] a) {
+		if(Configuracion.obtenerInstancia().getGuardarPasos()) {
+			pasos.add(new Paso(descripcion, new Matriz(a).toString()));
+		}
+	}
+
+	private static String numero(double valor) {
+	    int decimales = Configuracion.obtenerInstancia().getDecimales();
+	    if (Math.abs(valor) < 1e-12) {
+	        valor = 0.0;
+	    }
+	    String formato = "%." + decimales + "f";
+	    return String.format(Locale.US, formato, valor);
+	}
+
+	//Forma escalonada reducida (Gauss-Jordan) con pivoteo parcial; guarda los pasos
 	public Matriz escalonadaReducida() {
-		return null;
+		pasos.clear();
+		double tol = Configuracion.obtenerInstancia().getTolerancia();
+		double[][] a = copiar(datos);
+		registrarPaso("Matriz inicial", a);
+
+		int fila = 0;
+		for(int c=0; c<columnas && fila<filas; c++) {
+			int p = buscarPivote(a, c, fila);
+			if(Math.abs(a[p][c]) < tol) {
+				continue; //no hay pivote en esta columna
+			}
+			if(p != fila) {
+				intercambiarFilas(a, fila, p);
+				registrarPaso("F" + (fila+1) + " <-> F" + (p+1), a);
+			}
+			double pivote = a[fila][c];
+			for(int j=0; j<columnas; j++) {
+				a[fila][j] /= pivote;
+			}
+			registrarPaso("F" + (fila+1) + " <- F" + (fila+1) + " / " + numero(pivote), a);
+
+			for(int i=0; i<filas; i++) {
+				if(i == fila) {
+					continue;
+				}
+				double factor = a[i][c];
+				if(Math.abs(factor) < tol) {
+					continue;
+				}
+				for(int j=0; j<columnas; j++) {
+					a[i][j] -= factor * a[fila][j];
+				}
+				registrarPaso("F" + (i+1) + " <- F" + (i+1) + " - (" + numero(factor) + ") * F" + (fila+1), a);
+			}
+			fila++;
+		}
+		return new Matriz(a);
 	}
-	
+
+	//Determinante por eliminación hacia adelante, el signo cambia con cada intercambio de filas
 	public double determinante() {
-		return 0.0;
+		if(!esCuadrada()) {
+			throw new DimensionesIncompatiblesExcepcion("El determinante requiere una matriz cuadrada");
+		}
+		double tol = Configuracion.obtenerInstancia().getTolerancia();
+		double[][] a = copiar(datos);
+		double det = 1.0;
+
+		for(int c=0; c<filas; c++) {
+			int p = buscarPivote(a, c, c);
+			if(Math.abs(a[p][c]) < tol) {
+				return 0.0;
+			}
+			if(p != c) {
+				intercambiarFilas(a, c, p);
+				det = -det;
+			}
+			det *= a[c][c];
+			for(int i=c+1; i<filas; i++) {
+				double factor = a[i][c] / a[c][c];
+				for(int j=c; j<filas; j++) {			
+					a[i][j] -= factor * a[c][j];
+				}
+			}
+		}
+		return det;
 	}
-	
+
+	//Inversa por Gauss-Jordan sobre [A | I]; guarda los pasos
 	public Matriz inversa() {
-		return null;
+		if(!esCuadrada()) {
+			throw new DimensionesIncompatiblesExcepcion("La inversa requiere una matriz cuadrada");
+		}
+		pasos.clear();
+		double tol = Configuracion.obtenerInstancia().getTolerancia();
+		int n = filas;
+
+		double[][] a = new double[n][2*n];
+		for(int i=0; i<n; i++) {
+			for(int j=0; j<n; j++) {
+				a[i][j] = datos[i][j];
+			}
+			a[i][n+i] = 1.0;
+		}
+		registrarPaso("Matriz inicial [A | I]", a);
+
+		for(int c=0; c<n; c++) {
+			int p = buscarPivote(a, c, c);
+			if(Math.abs(a[p][c]) < tol) {
+				throw new MatrizSingularException("La matriz es singular, no tiene inversa");
+			}
+			if(p != c) {
+				intercambiarFilas(a, c, p);
+				registrarPaso("F" + (c+1) + " <-> F" + (p+1), a);
+			}
+			double pivote = a[c][c];
+			for(int j=0; j<2*n; j++) {
+				a[c][j] /= pivote;
+			}
+			registrarPaso("F" + (c+1) + " <- F" + (c+1) + " / " + numero(pivote), a);
+
+			for(int i=0; i<n; i++) {
+				if(i == c) {
+					continue;
+				}
+				double factor = a[i][c];
+				if(Math.abs(factor) < tol) {
+					continue;
+				}
+				for(int j=0; j<2*n; j++) {
+					a[i][j] -= factor * a[c][j];
+				}
+				registrarPaso("F" + (i+1) + " <- F" + (i+1) + " - (" + numero(factor) + ") * F" + (c+1), a);
+			}
+		}
+
+		Matriz resultado = new Matriz(n, n);
+		for(int i=0; i<n; i++) {
+			for(int j=0; j<n; j++) {
+				resultado.datos[i][j] = a[i][n+j];
+			}
+		}
+		return resultado;
 	}
 	
 	//Una fila por línea con la cantidad de decimales de la configuración 
@@ -262,7 +417,7 @@ public class Matriz implements Cloneable{
 		double tolerancia = Configuracion.obtenerInstancia().getTolerancia();
 		for(int i=0; i<filas; i++) {
 			for(int j=0; j<columnas; j++) {
-				if(!(Math.abs(datos[i][j] - otra.datos[i][j]) > tolerancia)) {
+				if((Math.abs(datos[i][j] - otra.datos[i][j]) > tolerancia)) {
 					return false;
 				}
 			}

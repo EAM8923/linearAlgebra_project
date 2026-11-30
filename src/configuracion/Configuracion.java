@@ -30,7 +30,7 @@ public class Configuracion {//SINGLETON
 	}
 
 	public void setInstancia(Configuracion instancia) {
-		this.instancia = instancia;
+		Configuracion.instancia = instancia;
 	}
 
 	public double getTolerancia() {
@@ -44,7 +44,7 @@ public class Configuracion {//SINGLETON
 		this.tolerancia = tolerancia;
 	}
 
-	public boolean isGuardarPasos() {
+	public boolean getGuardarPasos() {
 		return guardarPasos;
 	}
 
