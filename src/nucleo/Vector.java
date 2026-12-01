@@ -1,7 +1,5 @@
 package nucleo;
 
-import java.util.Locale;
-
 import configuracion.Configuracion;
 import excepciones.DimensionesIncompatiblesExcepcion;
 
@@ -101,10 +99,10 @@ public class Vector implements Cloneable{
 	
 	public String toString() {
 		int decimales = Configuracion.obtenerInstancia().getDecimales();
-		String formato = "%."+decimales+"f";
+		String formato = "%." + decimales + "f";
 		String texto = "[ ";
-		for(int i=0; i<datos.length; i++) {
-			texto += String.format(Locale.US, formato, datos[i]) + " ";
+		for (int i = 0; i < datos.length; i++) {
+			texto += String.format(formato, datos[i]) + " ";
 		}
 		texto += "]";
 		return texto;

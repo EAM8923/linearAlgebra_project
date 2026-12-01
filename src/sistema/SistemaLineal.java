@@ -1,7 +1,5 @@
 package sistema;
 
-import java.util.Objects;
-
 import configuracion.Configuracion;
 import excepciones.*;
 import nucleo.*;
@@ -106,11 +104,6 @@ public class SistemaLineal {
 		}
 		SistemaLineal otro = (SistemaLineal) o;
 		return coeficientes.equals(otro.coeficientes) && terminos.equals(otro.terminos);
-	}
-	
-	@Override
-	public int hashCode() {
-		return Objects.hash(coeficientes.getFilas(), coeficientes.getColumnas(), terminos.tam());
 	}
 
 }

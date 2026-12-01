@@ -65,10 +65,4 @@ public class Solucion {
 		Solucion otra = (Solucion) o;
 		return tipo == otra.tipo && Objects.equals(valores, otra.valores);
 	}
-	
-	@Override
-	public int hashCode() {
-		return Objects.hash(tipo);
-	}
-
 }
