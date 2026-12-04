@@ -1,3 +1,7 @@
+//Israel Israel Bailey Ibarra - 762797
+// Edgar Osvaldo Ángel Mercado - 763653
+
+
 package prueba;
 
 import java.io.IOException;
